@@ -2832,5 +2832,7 @@
  "Online on the backup server {0} ({1})": "Online no servidor de reserva {0} ({1})",
  "Online: {0} ({1})": "Online: {0} ({1})",
  "(attempt {0})": "(tentativa {0})",
- "Too many wrong passwords: try again in {0:0} s.": "Demasiadas palavras-passe erradas: tente de novo daqui a {0:0} s."
+ "Too many wrong passwords: try again in {0:0} s.": "Demasiadas palavras-passe erradas: tente de novo daqui a {0:0} s.",
+ "Silence on air for {0:0} s: nothing to play and no fill music": "Silêncio no ar há {0:0} s: nada para tocar e sem música de enchimento",
+ "Daily playlist {0:dd/MM HH}:00: nothing planned and no fill music: silence until something is put in the playlist": "Playlist diária {0:dd/MM HH}:00: nada planeado e sem música de enchimento: silêncio até se pôr algo na playlist"
 }

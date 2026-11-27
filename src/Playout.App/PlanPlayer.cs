@@ -234,7 +234,10 @@ sealed class PlanPlayer
         {
             lock (_empty) _empty[hour] = StationTime.Now.AddMinutes(1);
             _pending = null; // nothing is on its way
-            if (Reported("empty:" + hour)) Say(L.F("Daily playlist {0:dd/MM HH}:00: nothing planned; fill music plays", hour));
+            if (Reported("empty:" + hour))
+                Say(_engine.HasFill
+                    ? L.F("Daily playlist {0:dd/MM HH}:00: nothing planned; fill music plays", hour)
+                    : L.F("Daily playlist {0:dd/MM HH}:00: nothing planned and no fill music: silence until something is put in the playlist", hour));
             return;
         }
         lock (_empty) _empty.Remove(hour);

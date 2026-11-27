@@ -92,6 +92,9 @@ public sealed class PlayoutEngine : IDisposable
 
     Func<string?>? Filler => _fill ?? GapFill;
 
+    /// <summary>There is fill music (on, and its source found): AUTO adds a song when the playlist runs out (otherwise it stays silent until an item comes).</summary>
+    public bool HasFill => Volatile.Read(ref _fill) != null;
+
     /// <summary>
     /// Short items (the Fillers category: beds, sweepers) for a gap before a break that ends at its time shorter than
     /// <see cref="FillerGapSeconds"/>: rather than a song that would only play a few seconds.
@@ -1799,7 +1802,10 @@ public sealed class PlayoutEngine : IDisposable
 
         if (_current is not { } deck)
         {
-            if (_silenceReported != Guid.Empty) Emit(L.F("Silence on air for {0:0} s: waiting for fill music", silent));
+            if (_silenceReported != Guid.Empty)
+                Emit(_fill == null
+                    ? L.F("Silence on air for {0:0} s: nothing to play and no fill music", silent)
+                    : L.F("Silence on air for {0:0} s: waiting for fill music", silent));
             _silenceReported = Guid.Empty;
             return;
         }

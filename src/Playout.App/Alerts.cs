@@ -124,13 +124,15 @@ sealed class HealthMonitor : IDisposable
 {
     static readonly TimeSpan StreamGrace = TimeSpan.FromSeconds(60);
     static readonly TimeSpan DatabaseGrace = TimeSpan.FromSeconds(60);
+    /// <summary>Sound must last this long to end a silence alert: a time signal or a jingle between two silences doesn't.</summary>
+    static readonly TimeSpan SoundBackGrace = TimeSpan.FromSeconds(30);
 
     readonly PlayoutEngine _engine;
     readonly LibraryService _library;
     readonly Func<AppSettings> _settings;
     readonly Timer _timer;
     readonly Dictionary<string, string> _active = new(); // kind → what was reported
-    DateTime? _streamBadSince, _dbBadSince;
+    DateTime? _streamBadSince, _dbBadSince, _soundSince;
     DateTime _nextDisk = DateTime.MinValue, _nextClock = DateTime.MinValue, _nextDbPing = DateTime.MinValue;
     bool _dbPingFailed;
     int _checking;
@@ -187,10 +189,20 @@ sealed class HealthMonitor : IDisposable
         }
         var st = _engine.GetStatus();
 
-        // Silence: as soon as the engine counts it as silence (Settings → Safety).
+        // Silence: as soon as the engine counts it as silence (Settings → Safety). It ends once sound has lasted
+        // SoundBackGrace, so a few seconds of sound (the time signal in an empty hour) don't send "back" and "silence"
+        // again every hour.
         double needed = Math.Max(5, settings.Silence?.Seconds ?? 15);
-        Problem("silence", a.Silence && st.Silence >= needed,
-            () => L.F("Silence on air for {0:0} s", st.Silence), L.T("Sound back on air"));
+        bool silent = a.Silence && st.Silence >= needed;
+        _soundSince = st.Silence > 0 ? null : _soundSince ?? now;
+        bool silenceReported;
+        lock (_active) silenceReported = _active.ContainsKey("silence");
+        bool nothingToPlay = st.Current == null && !_engine.HasFill;
+        Problem("silence", silent || (a.Silence && silenceReported && (_soundSince is not { } back || now - back < SoundBackGrace)),
+            () => nothingToPlay
+                ? L.F("Silence on air for {0:0} s: nothing to play and no fill music", st.Silence)
+                : L.F("Silence on air for {0:0} s", st.Silence),
+            L.T("Sound back on air"));
 
         // The stream: wanted but not on air for a minute.
         bool streamBad = settings.StreamingOn && settings.UsesStreaming && st.Stream is StreamState.Failed or StreamState.Connecting;

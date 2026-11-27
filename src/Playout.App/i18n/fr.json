@@ -2832,5 +2832,7 @@
  "Online on the backup server {0} ({1})": "En ligne sur le serveur de secours {0} ({1})",
  "Online: {0} ({1})": "En ligne : {0} ({1})",
  "(attempt {0})": "(essai {0})",
- "Too many wrong passwords: try again in {0:0} s.": "Trop de mauvais mots de passe : réessayez dans {0:0} s."
+ "Too many wrong passwords: try again in {0:0} s.": "Trop de mauvais mots de passe : réessayez dans {0:0} s.",
+ "Silence on air for {0:0} s: nothing to play and no fill music": "Silence à l'antenne depuis {0:0} s : rien à diffuser et pas de musique de remplissage",
+ "Daily playlist {0:dd/MM HH}:00: nothing planned and no fill music: silence until something is put in the playlist": "Playlist quotidienne {0:dd/MM HH}:00 : rien de prévu et pas de musique de remplissage : silence jusqu'à ce qu'on mette quelque chose dans la playlist"
 }
